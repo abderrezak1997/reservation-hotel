@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الموسيقى - Hotel AZ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .music-sources {
+            text-align: right;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .music-sources h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .music-sources button {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            text-align: right;
+            padding: 10px 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 اختبار الموسيقى</h1>
+        <p>اختبر تشغيل الموسيقى في المتصفح</p>
+        
+        <div>
+            <button id="playBtn" onclick="playMusic()">▶️ تشغيل الموسيقى</button>
+            <button id="pauseBtn" onclick="pauseMusic()" disabled>⏸️ إيقاف مؤقت</button>
+            <button id="stopBtn" onclick="stopMusic()" disabled>⏹️ إيقاف</button>
+        </div>
+
+        <div id="status" class="status info" style="display: none;">
+            جاهز للاختبار
+        </div>
+
+        <div class="music-sources">
+            <h3>جرب مصادر مختلفة:</h3>
+            <button onclick="changeSource(0)">🎹 مصدر 1 - بيانو هادئ ⭐</button>
+            <button onclick="changeSource(1)">🧘 مصدر 2 - موسيقى استرخاء</button>
+            <button onclick="changeSource(2)">🎻 مصدر 3 - كلاسيكية</button>
+            <button onclick="changeSource(3)">📁 مصدر 4 - ملف محلي</button>
+        </div>
+
+        <div style="margin-top: 20px; font-size: 12px; color: #999;">
+            <p>💡 نصيحة: إذا لم تعمل الموسيقى، جرب:</p>
+            <p>1. انقر على زر التشغيل<br>
+            2. تحقق من مستوى الصوت<br>
+            3. جرب مصدر آخر<br>
+            4. افتح Console (F12) لرؤية الأخطاء</p>
+        </div>
+    </div>
+
+    <script>
+        let audio = null;
+        let currentSourceIndex = 0;
+        
+        const musicSources = [
+            'https://cdn.pixabay.com/audio/2024/03/17/audio_3d52a5d3f7.mp3', // موسيقى بيانو هادئة ⭐
+            'https://cdn.pixabay.com/audio/2022/03/23/audio_c610232532.mp3', // موسيقى استرخاء
+            'https://cdn.pixabay.com/audio/2023/10/03/audio_d0e2fd5e6a.mp3', // موسيقى كلاسيكية
+            '/hotel-music.mp3' // ملف محلي
+        ];
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.style.display = 'block';
+            console.log(message);
+        }
+
+        function changeSource(index) {
+            currentSourceIndex = index;
+            if (audio) {
+                audio.pause();
+                audio = null;
+            }
+            showStatus('تم تغيير المصدر إلى: ' + (index + 1), 'info');
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        function playMusic() {
+            try {
+                if (!audio) {
+                    showStatus('جاري تحميل الموسيقى...', 'info');
+                    audio = new Audio(musicSources[currentSourceIndex]);
+                    audio.loop = true;
+                    audio.volume = 0.3;
+
+                    audio.addEventListener('canplaythrough', () => {
+                        showStatus('✅ الموسيقى جاهزة للتشغيل!', 'success');
+                    });
+
+                    audio.addEventListener('playing', () => {
+                        showStatus('🎵 الموسيقى تعمل الآن!', 'success');
+                        document.getElementById('playBtn').disabled = true;
+                        document.getElementById('pauseBtn').disabled = false;
+                        document.getElementById('stopBtn').disabled = false;
+                    });
+
+                    audio.addEventListener('error', (e) => {
+                        showStatus('❌ خطأ في تحميل الموسيقى: ' + e.type, 'error');
+                        console.error('Audio error:', e);
+                    });
+                }
+
+                audio.play().then(() => {
+                    showStatus('🎵 بدأ التشغيل!', 'success');
+                }).catch(error => {
+                    showStatus('❌ فشل التشغيل: ' + error.message, 'error');
+                    console.error('Play error:', error);
+                });
+
+            } catch (error) {
+                showStatus('❌ خطأ: ' + error.message, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function pauseMusic() {
+            if (audio) {
+                audio.pause();
+                showStatus('⏸️ تم الإيقاف المؤقت', 'info');
+                document.getElementById('playBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+            }
+        }
+
+        function stopMusic() {
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                audio = null;
+                showStatus('⏹️ تم الإيقاف', 'info');
+                document.getElementById('playBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = true;
+            }
+        }
+
+        // رسالة ترحيب
+        console.log('🎵 مرحباً بك في اختبار الموسيقى!');
+        console.log('📝 استخدم الأزرار لاختبار تشغيل الموسيقى');
+        console.log('🔍 راقب هذه النافذة لرؤية الرسائل والأخطاء');
+    </script>
+</body>
+</html>

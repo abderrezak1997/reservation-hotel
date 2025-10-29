@@ -1,0 +1,19 @@
+تعليمات إضافة الموسيقى المحلية
+================================
+
+إذا لم تعمل الموسيقى من الإنترنت، يمكنك إضافة ملف موسيقى محلي:
+
+1. ضع ملف MP3 في هذا المجلد (public)
+2. سمّه: hotel-music.mp3
+3. الكود سيستخدمه تلقائياً
+
+مصادر موسيقى مجانية:
+- Pixabay: https://pixabay.com/music/
+- Mixkit: https://mixkit.co/free-stock-music/
+- Free Music Archive: https://freemusicarchive.org/
+
+اختر موسيقى:
+- هادئة وراقية
+- بدون كلمات (Instrumental)
+- مناسبة لأجواء الفندق
+- مدة 2-5 دقائق

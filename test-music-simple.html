@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الموسيقى البسيط</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            text-align: center;
+            color: #333;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .instructions {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: right;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 اختبار الموسيقى البسيط</h1>
+        <p>اختبار سريع لتشغيل الموسيقى</p>
+        
+        <button onclick="testMusic()" id="playBtn">
+            ▶️ تشغيل الموسيقى
+        </button>
+        
+        <div id="status" class="status"></div>
+        
+        <div class="instructions">
+            <h3 style="margin-top: 0;">📝 التعليمات:</h3>
+            <ol style="text-align: right; padding-right: 20px;">
+                <li>انقر على زر "تشغيل الموسيقى"</li>
+                <li>انتظر قليلاً (2-3 ثواني)</li>
+                <li>يجب أن تسمع الموسيقى</li>
+                <li>افتح Console (F12) لرؤية التفاصيل</li>
+            </ol>
+            <p style="margin-bottom: 0;">
+                <strong>💡 نصيحة:</strong> تأكد من أن مستوى الصوت مرتفع!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let audio = null;
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.style.display = 'block';
+            console.log(message);
+        }
+
+        async function testMusic() {
+            const btn = document.getElementById('playBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري التحميل...';
+
+            try {
+                showStatus('🎵 بدء تحميل الموسيقى...', 'info');
+                
+                // استخدام نفس المصدر من التطبيق الرئيسي
+                audio = new Audio('https://ia802606.us.archive.org/35/items/FREE_Background_Music_No_Copyright/Ikson%20-%20Stardust%20%28Copyright%20Free%20Music%29.mp3');
+                audio.volume = 0.3;
+                audio.loop = true;
+
+                // مستمعين للأحداث
+                audio.addEventListener('loadstart', () => {
+                    console.log('📥 بدء التحميل...');
+                    showStatus('📥 جاري تحميل الموسيقى...', 'info');
+                });
+
+                audio.addEventListener('canplay', () => {
+                    console.log('✅ الموسيقى جاهزة!');
+                    showStatus('✅ الموسيقى جاهزة للتشغيل!', 'success');
+                });
+
+                audio.addEventListener('playing', () => {
+                    console.log('🎶 الموسيقى تعمل الآن!');
+                    showStatus('🎶 الموسيقى تعمل الآن! استمتع!', 'success');
+                    btn.textContent = '⏸️ إيقاف';
+                    btn.disabled = false;
+                    btn.onclick = stopMusic;
+                });
+
+                audio.addEventListener('error', (e) => {
+                    console.error('❌ خطأ:', e);
+                    showStatus('❌ فشل تحميل الموسيقى. جرب إعادة تحميل الصفحة.', 'error');
+                    btn.textContent = '🔄 إعادة المحاولة';
+                    btn.disabled = false;
+                });
+
+                // محاولة التشغيل
+                console.log('▶️ محاولة التشغيل...');
+                await audio.play();
+                
+            } catch (error) {
+                console.error('❌ خطأ في التشغيل:', error);
+                showStatus('❌ فشل التشغيل: ' + error.message, 'error');
+                btn.textContent = '🔄 إعادة المحاولة';
+                btn.disabled = false;
+            }
+        }
+
+        function stopMusic() {
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                showStatus('⏹️ تم إيقاف الموسيقى', 'info');
+                const btn = document.getElementById('playBtn');
+                btn.textContent = '▶️ تشغيل الموسيقى';
+                btn.onclick = testMusic;
+            }
+        }
+
+        // رسالة ترحيب
+        console.log('🎵 مرحباً! اختبار الموسيقى البسيط');
+        console.log('📝 انقر على الزر لبدء الاختبار');
+        console.log('🔍 راقب هذه النافذة لرؤية ما يحدث');
+    </script>
+</body>
+</html>
