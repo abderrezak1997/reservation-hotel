@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/onsc22/', // اسم repository الخاص بك
+  base: '/', // للاستضافة على Netlify/Vercel
 })
